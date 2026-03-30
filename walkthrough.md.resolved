@@ -1,0 +1,98 @@
+# EarlyMind AI – Project Walkthrough
+
+## What Was Built
+
+A complete full-stack paediatric mental health screening system with:
+
+- **Backend**: Node.js + Express REST API (port 5000)
+- **Frontend**: React + Vite + Tailwind CSS (port 3000)
+- **Database**: MongoDB via Mongoose
+- **AI**: HuggingFace `j-hartmann/emotion-english-distilroberta-base` model
+
+---
+
+## Project Structure
+
+```
+earlymind-ai 1/
+├── backend/
+│   ├── server.js              # Express entry point
+│   ├── .env                   # Environment variables
+│   ├── config/db.js           # MongoDB connection
+│   ├── models/                # Child, MoodLog, TeacherObservation, RiskScore
+│   ├── services/              # emotionService.js, riskAnalysis.js
+│   ├── controllers/           # moodController, teacherController, dashboardController
+│   └── routes/                # moodRoutes, teacherRoutes, dashboardRoutes
+└── frontend/
+    ├── index.html
+    ├── vite.config.js         # Proxy /api → localhost:5000
+    ├── src/
+    │   ├── App.jsx            # React Router setup
+    │   ├── services/api.js    # Axios API client
+    │   ├── components/        # Navbar, MoodForm, TeacherForm, RiskCard
+    │   └── pages/             # Home, MoodTracker, TeacherPanel, Dashboard
+```
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/mood` | Submit mood log + triggers AI analysis + risk score |
+| POST | `/api/teacher-observation` | Submit teacher observation + recalculate risk |
+| POST | `/api/mood/analyze-emotion` | Direct emotion analysis endpoint |
+| GET | `/api/dashboard/:childId` | Full dashboard data |
+| GET | `/api/dashboard/risk-score/:childId` | Latest risk score only |
+
+---
+
+## Risk Scoring Logic
+
+| Factor | Points |
+|--------|--------|
+| Sad / Angry / Stressed mood | +20 |
+| Sleep < 6 hours | +15 |
+| Negative AI sentiment | +20 |
+| Teacher concern flags | +25 |
+
+| Score | Risk Level |
+|-------|------------|
+| 0–30 | 🟢 Low |
+| 31–60 | 🟡 Moderate |
+| 61–100 | 🔴 High |
+
+---
+
+## How to Run
+
+### 1. Set Up HuggingFace API Key
+Edit [backend/.env](file:///C:/Users/david/OneDrive/Documents/Desktop/RAHUL_HACKATHON-04_03/earlymind-ai%201/backend/.env):
+```
+HUGGINGFACE_API_KEY=hf_your_key_here
+```
+Get a free key at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+
+### 2. Start MongoDB
+Ensure MongoDB is running locally on port 27017.
+
+### 3. Start Backend
+```bash
+cd backend
+npm run dev
+# → http://localhost:5000
+```
+
+### 4. Start Frontend
+```bash
+cd frontend
+npm run dev
+# → http://localhost:3000
+```
+
+---
+
+## Dependencies Installed
+
+- **Backend** (128 packages): `express`, `mongoose`, `cors`, `axios`, `dotenv`, `nodemon`
+- **Frontend** (159 packages): `react`, `react-dom`, `react-router-dom`, `axios`, `chart.js`, `react-chartjs-2`, `tailwindcss`, `vite`
